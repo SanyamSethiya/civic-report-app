@@ -19,7 +19,7 @@ service:
 # Persistence configuration
 persistence:
   enabled: true
-  storageClass: "gp3"
+  storageClass: "ebs-gp3"
   size: 10Gi
   mountPath: /data/db
 
