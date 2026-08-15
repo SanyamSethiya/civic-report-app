@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: civic-report-mongodb
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/{{ github_owner }}/{{ github_repo }}
+    targetRevision: main
+    path: helm/mongodb
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: civic-report
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,119 @@
+# Backend Service Helm Chart Values
+# Customize these values for your deployment environment
+
+replicaCount: 2
+
+image:
+  repository: "{{ .Values.awsAccountId }}.dkr.ecr.{{ .Values.awsRegion }}.amazonaws.com/civic-report-backend"
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+imagePullSecrets: []
+nameOverride: "backend"
+fullnameOverride: "civic-report-backend"
+
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: "backend"
+
+podAnnotations: {}
+podLabels:
+  app.kubernetes.io/name: civic-report-backend
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: false
+
+service:
+  type: ClusterIP
+  port: 5000
+  targetPort: 5000
+
+ingress:
+  enabled: false
+
+# Application configuration
+app:
+  port: 5000
+  env:
+    NODE_ENV: "production"
+    POINTS_PER_REPORT: "1"
+    RESOLVED_PIN_RETENTION_DAYS: "7"
+
+# Database connection
+database:
+  mongoUri: "mongodb://mongodb.civic-report.svc.cluster.local:27017/civic_report"
+
+# Health checks
+livenessProbe:
+  httpGet:
+    path: /api/health
+    port: 5000
+  initialDelaySeconds: 15
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /api/health
+    port: 5000
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 2
+
+# Resource configuration
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 250m
+    memory: 256Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - civic-report-backend
+          topologyKey: kubernetes.io/hostname
+
+# AWS credentials for ECR access
+awsAccountId: "YOUR_AWS_ACCOUNT_ID"
+awsRegion: "us-west-2"
+
+# Volumes for file uploads
+volumes:
+  - name: uploads
+    emptyDir: {}
+
+volumeMounts:
+  - name: uploads
+    mountPath: /app/uploads

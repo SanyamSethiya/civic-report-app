@@ -1,0 +1,102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #F4F6F5;
+  color: #16202B;
+  font-family: "Inter", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.dark body,
+html.dark body {
+  background: #0F1B2D;
+  color: #E7EAEE;
+}
+
+.dark .bg-white { background-color: #16213A !important; }
+.dark .border-gray-200 { border-color: rgba(255,255,255,0.1) !important; }
+.dark .text-ink-navy { color: #F2A93B !important; }
+.dark .text-gray-600 { color: #B7BECB !important; }
+.dark .text-gray-500 { color: #9AA3B2 !important; }
+.dark .text-gray-400 { color: #7C8598 !important; }
+.dark .form-input {
+  background-color: #101A2E;
+  border-color: rgba(255,255,255,0.12);
+  color: #E7EAEE;
+}
+
+/* Status pill traffic-light system - used consistently everywhere */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.status-pill.pending { background: rgba(214, 72, 63, 0.12); color: #D6483F; }
+.status-pill.in_progress { background: rgba(232, 169, 59, 0.15); color: #B5780A; }
+.status-pill.resolved { background: rgba(31, 157, 109, 0.12); color: #1F9D6D; }
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.status-dot.pending { background: #D6483F; }
+.status-dot.in_progress { background: #E8A93B; }
+.status-dot.resolved { background: #1F9D6D; }
+
+/* Custom map pin - the signature "pin drop" element */
+.custom-pin {
+  width: 30px;
+  height: 30px;
+  position: relative;
+}
+.custom-pin svg {
+  filter: drop-shadow(0 3px 6px rgba(15, 27, 45, 0.35));
+}
+
+@keyframes pin-drop {
+  0% { transform: translateY(-40px) scale(0.6); opacity: 0; }
+  60% { transform: translateY(4px) scale(1.05); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+.pin-drop-animate {
+  animation: pin-drop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes ripple {
+  0% { transform: scale(0.3); opacity: 0.6; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+.pin-ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(242, 169, 59, 0.5);
+  animation: ripple 1.2s ease-out infinite;
+}
+
+/* Reduced motion respect */
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* Leaflet z-index fix so our nav/modals stay above the map */
+.leaflet-pane, .leaflet-control { z-index: 10 !important; }

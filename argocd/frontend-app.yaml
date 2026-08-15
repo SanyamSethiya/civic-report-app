@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: civic-report-frontend
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/{{ github_owner }}/{{ github_repo }}
+    targetRevision: main
+    path: services/frontend/chart
+    helm:
+      parameters:
+        - name: image.tag
+          value: latest
+        - name: replicaCount
+          value: "2"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: civic-report
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

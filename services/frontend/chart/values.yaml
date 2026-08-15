@@ -1,0 +1,105 @@
+# Frontend Service Helm Chart Values
+
+replicaCount: 2
+
+image:
+  repository: "{{ .Values.awsAccountId }}.dkr.ecr.{{ .Values.awsRegion }}.amazonaws.com/civic-report-frontend"
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+imagePullSecrets: []
+nameOverride: "frontend"
+fullnameOverride: "civic-report-frontend"
+
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: "frontend"
+
+podAnnotations: {}
+podLabels:
+  app.kubernetes.io/name: civic-report-frontend
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: true
+
+service:
+  type: ClusterIP
+  port: 3000
+  targetPort: 3000
+
+ingress:
+  enabled: false
+
+# Application configuration
+app:
+  port: 3000
+  env:
+    NODE_ENV: "production"
+    # Backend API endpoint - will be injected by ArgoCD or your deployment process
+    REACT_APP_API_BASE_URL: "http://backend.civic-report.svc.cluster.local:5000/api"
+
+# Health checks
+livenessProbe:
+  httpGet:
+    path: /
+    port: 3000
+  initialDelaySeconds: 15
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /
+    port: 3000
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 2
+
+# Resource configuration
+resources:
+  limits:
+    cpu: 256m
+    memory: 256Mi
+  requests:
+    cpu: 128m
+    memory: 128Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - civic-report-frontend
+          topologyKey: kubernetes.io/hostname
+
+# AWS credentials for ECR access
+awsAccountId: "YOUR_AWS_ACCOUNT_ID"
+awsRegion: "us-west-2"

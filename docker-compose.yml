@@ -1,0 +1,59 @@
+version: "3.9"
+
+services:
+  frontend:
+    build:
+      context: ./serives/frontend
+      dockerfile: Dockerfile
+    container_name: civic_frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - civic_network
+
+  backend:
+    build:
+      context: ./serives/backend
+      dockerfile: Dockerfile
+    container_name: civic_backend
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - MONGO_URI=mongodb://mongo_db:27017/civic_report
+      - JWT_SECRET=${JWT_SECRET}
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      mongo_db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - civic_network
+
+  mongo_db:
+    image: mongo:7
+    container_name: civic_mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - civic_network
+
+volumes:
+  mongo_data:
+  uploads_data:
+
+networks:
+  civic_network:
+    driver: bridge
