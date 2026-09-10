@@ -457,12 +457,6 @@ docker-compose up
 
 ---
 
-## License
-
-MIT
-
----
-
 ## Support
 
 For issues, check logs: `kubectl logs -n civic-report <pod-name>`
